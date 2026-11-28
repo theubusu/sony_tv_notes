@@ -63,18 +63,18 @@ Firmware file name is like `sony_dtv/001F0101_00160000.bin`, same format as late
 ### FL1 (America)
 Used in XEL-1, based on Xilleon X242
 
-### FIX2 (Europe)
-Based on EMMA2TH, running RTOS (`non-linux.md`)
-
 ### WAX3 (Europe)
 Based on EMMA2LR, running RTOS (`non-linux.md`)
 
+### FIX2 (Europe)
+Based on EMMA2TH, running RTOS (`non-linux.md`)
+
 ### WAX3 (Japan)
-Used in KDL-J3000/J5000, uses `BJ` board with EMMA2TH, see `WAX3JP`   
+Used in KDL-J3000/J5000, uses `BJ1` board with EMMA2TH, see `WAX3JP`   
 Dumped
 
-### Unnamed2 (Japan)
-No known name, used in KDL-V3000/V5000/W5000/X5050/X5000/X7000
+### FIX2(?) (Japan)
+Used in KDL-V3000/V5000/W5000/X5050/X5000/X7000, it is most likely FIX2.
 
 ### FL1 (Japan)
 Used in XEL-1, based on EMMA2TH
@@ -95,7 +95,7 @@ Based on EMMA3SL, running RTOS (`non-linux.md`)
 Used in XEL-1, based on EMMA3SL, running RTOS (`non-linux.md`)
 
 ### Unnamed1 (Japan)
-No known name, used in KDL-M1/J1/JE1/F1/V1
+No known name, used in KDL-M1/J1/JE1/F1/V1, with `BJ1` board (yes, seemingly its board has the SAME marking as WAX3JP board. But it's not the same). NAND=2x32MB(k9f5608u0d)=64MB
 
 ### Unnamed2 (Japan)
 No known name, used in KDL-W1
@@ -113,20 +113,23 @@ Firmware file is basic on ATI update format, not encrypted, not very interesting
 
 ### EX2M (America)
 Ex. XBR9(except 32) series  
-Based on Xilleon ? 
+Based on Xilleon X255   
 See `EX2M`
 
 ### EX2L (Europe)
 Based on EMMA3TL, running RTOS (`non-linux.md`), SPF2 firmware
 
 ### Unnamed1 (Japan)
-No known name, used in KDL-V5/J5
+No known name, used in KDL-V5/J5, with `BJE` board. NAND 1x64MB(k9f1208u0c)=64MB
 
 ### Unnamed2 (Japan)
-No known name, used in KDL-W5/F5
+No known name, used in KDL-W5/F5, with `BJW` board. NAND 2x64MB(k9f1208u0c)=128MB. Possibly based on EMMA3TH
 
 ### Unnamed3 (Japan)
 No known name, used in KDL-ZX5
+
+### EX2H (Brazil)
+Based on EMMA3TH
 
 ## 2010
 ### AZ1 (Global)
