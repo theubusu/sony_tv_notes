@@ -2,7 +2,7 @@
 
 import struct
 import sys
-from decsrv import decrypt_data
+from decsrv.decsrv import decrypt_data
 from hexdump import hexdump
     
 OUT_PATH = sys.argv[1] + ".dec"    
@@ -17,25 +17,27 @@ with open(sys.argv[1], "rb") as file:
         exit()
         
     section_header_size = struct.unpack(">I", file_header[24:28])[0]
+    section_header = struct.unpack(">I", file_header[32:36])[0]
     security_header_size = struct.unpack(">I", file_header[36:40])[0]  
     initial_vector = file_header[64:80]
     release_key = file_header[80:96]
+    key_type = section_header & 0xff
     
-    print(f"[i] SectionHeaderSize: {section_header_size}\n[i] SecurityHeaderSize: {security_header_size}")
+    print(f"[i] SectionHeaderSize: {section_header_size}\n[i] SecurityHeaderSize: {security_header_size}\n[i] KeyType: {key_type}")
     
     outf.write(file_header)
     
     #skip security header
     security_header = file.read(security_header_size)
     if security_header_size != 0:
-        security_header = decrypt_data(security_header, release_key, initial_vector)
+        security_header = decrypt_data(security_header, release_key, initial_vector, None, key_type, 0)
         print(f"[i] Security header:")
         hexdump(security_header)
         outf.write(security_header)
     
     #read section header(s)
     section_headers = file.read(section_header_size)
-    section_headers = decrypt_data(section_headers, release_key, initial_vector)
+    section_headers = decrypt_data(section_headers, release_key, initial_vector, None, key_type, 0)
     
     outf.write(section_headers)
     
@@ -52,7 +54,7 @@ with open(sys.argv[1], "rb") as file:
         print(f"    PayloadSize: {payload_size}")
 
         payload = file.read(payload_size)
-        payload = decrypt_data(payload, release_key, section_initial_vector)
+        payload = decrypt_data(payload, release_key, section_initial_vector, None, key_type, 0)
         
         assert len(payload) == payload_size
         outf.write(payload)

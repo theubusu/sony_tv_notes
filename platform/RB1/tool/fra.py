@@ -2,11 +2,15 @@ import struct
 import sys
 import zlib
 import os
-from decsrv import decrypt_data
+from decsrv.decsrv import decrypt_data
 from hexdump import hexdump
 
+key_type_str = ["BRK_BHK", "FRK_FHK", "FRK_PAK", "FEK_SHK", "MRK_MRK"]
+ 
 fradec = False    #mimic /dev/fradec (skip first section and merge rest to one stream)
 dodecrypt = True  
+checkmac = False
+
 if len(sys.argv) >= 3:
     outd = sys.argv[2]
     if "-f" in sys.argv:
@@ -19,12 +23,19 @@ if len(sys.argv) >= 3:
         
     if "-d" in sys.argv:
         dodecrypt = False
+        
+    if "-m" in sys.argv:
+        checkmac = True
+       
+    #if "-c" in sys.argv:
+    #    hwdecomp = True
 else:
     print(f"FRA file tool")
     print(f"usage: {sys.argv[0]} <INPUT FILE> <OUTPUT> [OPTIONS]")
     print(f"Options:")
     print(f"-f : Mimic /dev/fradec - combine all sections except the first into one output file.")
     print(f"-d : Use a already decrypted fra file, No decryption will be done.")
+    print(f"-m : Check the CMAC")
     exit()
             
 with open(sys.argv[1], "rb") as file:
@@ -45,7 +56,9 @@ with open(sys.argv[1], "rb") as file:
     release_key = file_header[80:96]
     package_mac = file_header[96:112]
     
-    print(f"[i] SectionHeaderSize: {section_header_size}\n[i] PayloadSize: {payload_size}\n[i] SecurityHeaderSize: {security_header_size}")
+    key_type = section_header & 0xff
+    
+    print(f"[i] SectionHeaderSize: {section_header_size}\n[i] PayloadSize: {payload_size}\n[i] SecurityHeaderSize: {security_header_size}\n[i] KeyType: {key_type} ({key_type_str[key_type]})")
     
     #skip security header
     security_header = file.read(security_header_size)
@@ -57,7 +70,14 @@ with open(sys.argv[1], "rb") as file:
     #read section header(s)
     section_headers = file.read(section_header_size)
     if dodecrypt:
-        section_headers = decrypt_data(section_headers, release_key, initial_vector)
+        if checkmac:
+            s_mac = section_header_mac
+        else:
+            s_mac = None  
+        section_headers = decrypt_data(section_headers, release_key, initial_vector, s_mac, key_type, 0)
+        if not section_headers:
+                print(f"    [!] Decryption failed!")
+                exit()
     
     section_block_header = section_headers[:0x80]
     section_num = struct.unpack(">I", section_block_header[0:4])[0]
@@ -90,10 +110,19 @@ with open(sys.argv[1], "rb") as file:
         #assert file.tell() == file_header_size + section_header_size + security_header_size + payload_offset
         payload = file.read(payload_size)
         if dodecrypt:
-            payload = decrypt_data(payload, release_key, section_initial_vector)
+            if checkmac:
+                s_mac = section_mac
+            else:
+                s_mac = None 
+
+            payload = decrypt_data(payload, release_key, section_initial_vector, s_mac, key_type, 0)
+            if not payload:
+                print(f"    [!] Decryption failed!")
+                exit()
         
         #decompress (done on hw side)
         if records == 1:
+            print(f"    decompress [sw]...")
             payload = zlib.decompress(payload, wbits=-15)
         
         

@@ -1,14 +1,10 @@
 import socket
 import struct
 
-HOST = "192.168.1.71"
+HOST = "192.168.1.216"
 PORT = 5151
 
-def decrypt_data(data, key, iv):
-    key_type=2
-    mac=None
-    compress=0
-    
+def decrypt_data(data, key, iv, mac, key_type, compress):    
     print(f"    [decrypt_data] decrypting {len(data)}...")
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         s.connect((HOST, PORT))
