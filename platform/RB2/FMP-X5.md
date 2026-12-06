@@ -17,6 +17,13 @@ Notes specific for FMP-X5 4K media player, based on RB2 hardware/software. Info 
 ![picture](../../images/fmp-x5_hdmi_error.png)
 The player needs to be connected to a HDCP 2.2 compatible HDMI port, otherwise it will not start up. It does not necessarily have to be a Sony TV, it worked on an LG TV, and a 4k DELL monitor.
 
+### Bypass check
+Once you get root access, it is quite easy to bypass this check by setting the `out_debug` env variable to `on`:
+```
+dtabk setenv out_debug on
+```
+Now it should work even on non-HDCP2.2 capable displays after a reboot.
+
 ## Firmware
 Since Sony never released a downloadable firmware for this model, I didn't know the update ID. But I was able to guess it quite easily based on the fw of Japanese model, it's `sony_dtv0FA40A08A0A8_00413100`
 
